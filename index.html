@@ -3,31 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>专注番茄钟</title>
+<title>专注柠檬钟</title>
 <style>
   :root {
-    --bg-1: #fff7f2;
-    --bg-2: #ffe9df;
+    --bg-1: #fffdf2;
+    --bg-2: #fff2bf;
     --card: #ffffff;
-    --text: #2b1d1a;
-    --text-soft: #8a7570;
-    --muted: #f6ebe6;
-    --track: #f3e3dc;
-    --accent: #e8553e;
-    --accent-soft: rgba(232, 85, 62, 0.14);
-    --shadow: 0 24px 60px rgba(160, 80, 60, 0.18);
+    --text: #2f2a12;
+    --text-soft: #8c8256;
+    --muted: #fbf5dc;
+    --track: #f3ebc8;
+    --accent: #f0c000;
+    --accent-ink: #4a3b00;
+    --accent-soft: rgba(240, 192, 0, 0.24);
+    --shadow: 0 24px 60px rgba(176, 150, 30, 0.20);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg-1: #1d1614;
-      --bg-2: #2a1d19;
-      --card: #261c19;
-      --text: #f7ebe6;
-      --text-soft: #b9a39c;
-      --muted: #35261f;
-      --track: #3b2a23;
-      --accent: #ff6b52;
-      --accent-soft: rgba(255, 107, 82, 0.18);
+      --bg-1: #1b190c;
+      --bg-2: #262210;
+      --card: #221f10;
+      --text: #fbf6dd;
+      --text-soft: #b9b189;
+      --muted: #2d2915;
+      --track: #38321b;
+      --accent: #ffd633;
+      --accent-ink: #3a3000;
+      --accent-soft: rgba(255, 214, 51, 0.20);
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
   }
@@ -52,11 +54,11 @@
     text-align: center;
     box-shadow: var(--shadow);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    transition: --accent 0.3s;
   }
   .app[data-mode="break"] {
-    --accent: #2f9e8f;
-    --accent-soft: rgba(47, 158, 143, 0.16);
+    --accent: #4caf7d;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(76, 175, 125, 0.20);
   }
   h1 {
     margin: 0 0 4px;
@@ -143,7 +145,7 @@
   .btn:active { transform: scale(0.97); }
   .btn.primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-ink);
     box-shadow: 0 10px 22px var(--accent-soft);
   }
   .btn.ghost {
@@ -166,7 +168,7 @@
     color: var(--accent);
     font-size: 17px;
   }
-  .tomato { font-size: 18px; }
+  .lemon { font-size: 18px; }
   .hint {
     margin: 14px 0 0;
     font-size: 13px;
@@ -181,7 +183,7 @@
 </head>
 <body>
 <main class="app" id="app" data-mode="focus">
-  <h1>专注番茄钟</h1>
+  <h1>专注柠檬钟 🍋</h1>
   <p class="subtitle">25 分钟专注，5 分钟休息</p>
 
   <div class="tabs" role="tablist" aria-label="模式切换">
@@ -203,8 +205,8 @@
   </div>
 
   <div class="stats">
-    <span class="tomato" aria-hidden="true">🍅</span>
-    <span>今日已完成 <strong id="count">0</strong> 颗番茄</span>
+    <span class="lemon" aria-hidden="true">🍋</span>
+    <span>今日已完成 <strong id="count">0</strong> 颗柠檬</span>
   </div>
 
   <p class="hint" id="hint">准备好了就按「开始」吧</p>
@@ -244,7 +246,7 @@
 
   function todayKey() {
     var d = new Date();
-    return 'pomodoro-count-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return 'lemon-count-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
   function loadCount() {
     try {
@@ -262,7 +264,7 @@
     timeEl.textContent = formatTime(remaining);
     var progress = total > 0 ? remaining / total : 0;
     ringFg.style.strokeDashoffset = (CIRCUMFERENCE * (1 - progress)).toFixed(2);
-    document.title = running ? formatTime(remaining) + ' · 专注番茄钟' : '专注番茄钟';
+    document.title = running ? formatTime(remaining) + ' · 专注柠檬钟' : '专注柠檬钟';
   }
 
   function stopTimer() {
@@ -322,7 +324,7 @@
       saveCount(n);
       countEl.textContent = String(n);
       switchMode('break', true);
-      hintEl.textContent = '太棒了！完成 1 颗番茄 🍅 休息一下吧';
+      hintEl.textContent = '太棒了！完成 1 颗柠檬 🍋 休息一下吧';
     } else {
       switchMode('focus', true);
       hintEl.textContent = '休息结束，准备好就开始下一轮专注吧';
