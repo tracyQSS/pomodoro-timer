@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专注番茄钟</title>
+<style>
+  :root {
+    --bg-1: #fff7f2;
+    --bg-2: #ffe9df;
+    --card: #ffffff;
+    --text: #2b1d1a;
+    --text-soft: #8a7570;
+    --muted: #f6ebe6;
+    --track: #f3e3dc;
+    --accent: #e8553e;
+    --accent-soft: rgba(232, 85, 62, 0.14);
+    --shadow: 0 24px 60px rgba(160, 80, 60, 0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-1: #1d1614;
+      --bg-2: #2a1d19;
+      --card: #261c19;
+      --text: #f7ebe6;
+      --text-soft: #b9a39c;
+      --muted: #35261f;
+      --track: #3b2a23;
+      --accent: #ff6b52;
+      --accent-soft: rgba(255, 107, 82, 0.18);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 20% 10%, var(--bg-1) 0%, var(--bg-2) 70%);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: min(100%, 420px);
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: --accent 0.3s;
+  }
+  .app[data-mode="break"] {
+    --accent: #2f9e8f;
+    --accent-soft: rgba(47, 158, 143, 0.16);
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin: 20px 0 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tab.active {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  .timer-wrap {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 14px auto 10px;
+  }
+  .ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .ring-bg, .ring-fg {
+    fill: none;
+    stroke-width: 12;
+  }
+  .ring-bg { stroke: var(--track); }
+  .ring-fg {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s linear, stroke 0.3s;
+  }
+  .time {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 54px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+  }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .btn {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 13px 34px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.2s, background 0.2s;
+    border: 0;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 10px 22px var(--accent-soft);
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--text-soft);
+    border: 1.5px solid var(--track);
+  }
+  .stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--muted);
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .stats strong {
+    color: var(--accent);
+    font-size: 17px;
+  }
+  .tomato { font-size: 18px; }
+  .hint {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: var(--text-soft);
+    min-height: 18px;
+  }
+  @media (max-width: 380px) {
+    .timer-wrap { width: 200px; height: 200px; }
+    .time { font-size: 46px; }
+  }
+</style>
+</head>
+<body>
+<main class="app" id="app" data-mode="focus">
+  <h1>专注番茄钟</h1>
+  <p class="subtitle">25 分钟专注，5 分钟休息</p>
+
+  <div class="tabs" role="tablist" aria-label="模式切换">
+    <button class="tab active" id="tabFocus" role="tab" aria-selected="true" type="button">专注 25 分</button>
+    <button class="tab" id="tabBreak" role="tab" aria-selected="false" type="button">休息 5 分</button>
+  </div>
+
+  <div class="timer-wrap">
+    <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+      <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
+      <circle class="ring-fg" id="ringFg" cx="120" cy="120" r="104"></circle>
+    </svg>
+    <div class="time" id="time" aria-live="polite">25:00</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="startBtn" type="button">开始</button>
+    <button class="btn ghost" id="resetBtn" type="button">重置</button>
+  </div>
+
+  <div class="stats">
+    <span class="tomato" aria-hidden="true">🍅</span>
+    <span>今日已完成 <strong id="count">0</strong> 颗番茄</span>
+  </div>
+
+  <p class="hint" id="hint">准备好了就按「开始」吧</p>
+</main>
+
+<script>
+(function () {
+  var FOCUS_SECONDS = 25 * 60;
+  var BREAK_SECONDS = 5 * 60;
+  var RADIUS = 104;
+  var CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+  var app = document.getElementById('app');
+  var timeEl = document.getElementById('time');
+  var ringFg = document.getElementById('ringFg');
+  var startBtn = document.getElementById('startBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var countEl = document.getElementById('count');
+  var hintEl = document.getElementById('hint');
+  var tabFocus = document.getElementById('tabFocus');
+  var tabBreak = document.getElementById('tabBreak');
+
+  ringFg.style.strokeDasharray = CIRCUMFERENCE.toFixed(2);
+
+  var mode = 'focus';
+  var total = FOCUS_SECONDS;
+  var remaining = FOCUS_SECONDS;
+  var timerId = null;
+  var running = false;
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function formatTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return pad(m) + ':' + pad(s);
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return 'pomodoro-count-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function loadCount() {
+    try {
+      var n = parseInt(window.localStorage.getItem(todayKey()) || '0', 10);
+      return isNaN(n) ? 0 : n;
+    } catch (e) {
+      return 0;
+    }
+  }
+  function saveCount(n) {
+    try { window.localStorage.setItem(todayKey(), String(n)); } catch (e) {}
+  }
+
+  function render() {
+    timeEl.textContent = formatTime(remaining);
+    var progress = total > 0 ? remaining / total : 0;
+    ringFg.style.strokeDashoffset = (CIRCUMFERENCE * (1 - progress)).toFixed(2);
+    document.title = running ? formatTime(remaining) + ' · 专注番茄钟' : '专注番茄钟';
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    running = false;
+    startBtn.textContent = '开始';
+  }
+
+  function switchMode(nextMode, quiet) {
+    stopTimer();
+    mode = nextMode;
+    total = mode === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS;
+    remaining = total;
+    app.setAttribute('data-mode', mode);
+    tabFocus.classList.toggle('active', mode === 'focus');
+    tabBreak.classList.toggle('active', mode === 'break');
+    tabFocus.setAttribute('aria-selected', mode === 'focus' ? 'true' : 'false');
+    tabBreak.setAttribute('aria-selected', mode === 'break' ? 'true' : 'false');
+    if (!quiet) hintEl.textContent = mode === 'focus' ? '专注时间，加油！' : '休息时间，放松一下～';
+    render();
+  }
+
+  function playChime() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var now = ctx.currentTime;
+      var notes = [[880, 0], [660, 0.22], [990, 0.44]];
+      notes.forEach(function (pair) {
+        var freq = pair[0];
+        var start = now + pair[1];
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.6);
+      });
+      setTimeout(function () { try { ctx.close(); } catch (e) {} }, 1600);
+    } catch (e) {}
+  }
+
+  function finishSession() {
+    stopTimer();
+    playChime();
+    if (mode === 'focus') {
+      var n = loadCount() + 1;
+      saveCount(n);
+      countEl.textContent = String(n);
+      switchMode('break', true);
+      hintEl.textContent = '太棒了！完成 1 颗番茄 🍅 休息一下吧';
+    } else {
+      switchMode('focus', true);
+      hintEl.textContent = '休息结束，准备好就开始下一轮专注吧';
+    }
+  }
+
+  function tick() {
+    remaining -= 1;
+    if (remaining <= 0) {
+      remaining = 0;
+      render();
+      finishSession();
+      return;
+    }
+    render();
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (running) {
+      stopTimer();
+      hintEl.textContent = '已暂停，休息一下再继续';
+      render();
+      return;
+    }
+    running = true;
+    startBtn.textContent = '暂停';
+    hintEl.textContent = mode === 'focus' ? '专注中，别分心哦…' : '休息中，放松一下～';
+    timerId = setInterval(tick, 1000);
+    render();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    switchMode(mode, false);
+  });
+
+  tabFocus.addEventListener('click', function () {
+    if (mode !== 'focus') switchMode('focus', false);
+  });
+  tabBreak.addEventListener('click', function () {
+    if (mode !== 'break') switchMode('break', false);
+  });
+
+  countEl.textContent = String(loadCount());
+  switchMode('focus', true);
+})();
+</script>
+</body>
+</html>
